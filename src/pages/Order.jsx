@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useSettings } from '../lib/settings'
 import { ERRORS, errText, estimate, fmt, lyd, usd, orderCode } from '../lib/format'
+import { rememberOrder } from './Track'
 import { Field, Loading, ErrorBox, Spinner } from '../components/ui'
 
 const OTHER = '__other'
@@ -100,6 +101,7 @@ export default function Order() {
     const { data, error } = await supabase.rpc('place_order', { p: payload })
     setBusy(false)
     if (error) { setErr(errText(error)); return }
+    rememberOrder(data.order_number, payload.phone)
     setDone(data)
   }
 
@@ -115,6 +117,7 @@ export default function Order() {
           <h1 className="text-2xl font-extrabold">تم استلام طلبك</h1>
           <p className="mt-1 text-ink/70">رقم الطلب: <b dir="ltr" className="text-ink">{orderCode(done.order_number)}</b></p>
           {done.duplicate && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">طلبك وصلنا بالفعل ولا تحتاج لإرساله مرة أخرى. هذا رقم طلبك الأصلي، وسنتواصل معك قريبًا.</p>}
+          <p className="mt-4 rounded-xl bg-blush-50 p-3 text-sm font-semibold">احتفظ برقم طلبك. تقدر تتبّع حالته في أي وقت من صفحة «تتبّع طلبك» برقم الطلب ورقم هاتفك.</p>
           <dl className="mt-6 space-y-2 rounded-2xl bg-beige-50 p-4 text-start text-sm">
             <Row k="سعر الصرف" v={fmt(done.rate, 2) + ' د.ل للدولار'} />
             <Row k="قيمة المنتجات" v={lyd(done.products_lyd)} />
@@ -125,6 +128,7 @@ export default function Order() {
           <p className="mt-4 text-sm text-ink/60">هذا سعر تقديري. نراجع سلتك ونتواصل معك لتأكيد السعر النهائي والشحن قبل أي شراء.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {s.whatsapp && <a className="btn btn-dark" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${s.whatsapp}?text=${waMsg}`}>تواصل عبر واتساب</a>}
+            <Link className="btn btn-dark" to={`/track/${done.order_number}`}>تتبّع طلبك</Link>
             <button className="btn btn-light" onClick={() => { setDone(null); setF(empty); setTouched(false); key.current = newKey(); shotId.current = uuid() }}>طلب جديد</button>
             <Link className="btn btn-light" to="/">الرئيسية</Link>
           </div>

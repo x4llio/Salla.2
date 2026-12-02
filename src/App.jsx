@@ -4,6 +4,7 @@ import { SettingsProvider } from './lib/settings'
 import { ToastProvider } from './components/ui'
 import PublicLayout from './components/PublicLayout'
 import Home from './pages/Home'
+import Track from './pages/Track'
 import Order from './pages/Order'
 import { AuthProvider } from './lib/auth'
 import AdminLogin from './pages/admin/Login'
@@ -38,6 +39,8 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/order" element={<Order />} />
+              <Route path="/track" element={<Track />} />
+              <Route path="/track/:num" element={<Track />} />
             </Route>
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminLayout />}>

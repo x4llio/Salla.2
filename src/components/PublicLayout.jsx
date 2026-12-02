@@ -21,6 +21,7 @@ export default function PublicLayout() {
             {wa && (
               <a className="btn btn-light btn-sm hidden sm:inline-flex" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">واتساب</a>
             )}
+            <Link to="/track" className="btn btn-light btn-sm">تتبّع طلبك</Link>
             <Link to="/order" className="btn btn-dark btn-sm">اطلب من SHEIN</Link>
           </nav>
         </div>

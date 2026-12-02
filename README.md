@@ -14,7 +14,7 @@
 
 ### 1) مشروع Supabase
 1. أنشئ مشروعًا في supabase.com.
-2. **SQL Editor** ← الصق محتوى `supabase/migrations/20260101000000_salla_schema.sql` ← Run، ثم الصق `20260102000000_screenshots.sql` ← Run، ثم `20260103000000_tracking.sql` ← Run (مخزن سكرين شوت السلة، وهو إلزامي مع كل طلب).
+2. **SQL Editor** ← الصق محتوى `supabase/migrations/20260101000000_salla_schema.sql` ← Run، ثم الصق `20260102000000_screenshots.sql` ← Run، ثم `20260103000000_tracking.sql` ← Run، ثم `20260104000000_shipped_status.sql` ← Run (مخزن سكرين شوت السلة، وهو إلزامي مع كل طلب).
    (إن ظهر خطأ في `pg_net` أو `pg_cron`: فعّلهما من Database ← Extensions ثم أعد التشغيل.)
 
 ### 2) حساب المدير

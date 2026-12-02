@@ -4,6 +4,7 @@ export const STATUSES = [
   { key: 'awaiting_approval', label: 'بانتظار موافقة العميل', cls: 'bg-orange-100 text-orange-800' },
   { key: 'confirmed', label: 'تم التأكيد', cls: 'bg-sky-100 text-sky-800' },
   { key: 'purchased', label: 'تم الشراء', cls: 'bg-indigo-100 text-indigo-800' },
+  { key: 'shipped', label: 'تم الشحن', cls: 'bg-purple-100 text-purple-800' },
   { key: 'in_transit', label: 'في الطريق', cls: 'bg-violet-100 text-violet-800' },
   { key: 'arrived', label: 'وصلت الطلبية', cls: 'bg-teal-100 text-teal-800' },
   { key: 'delivered', label: 'تم التسليم', cls: 'bg-emerald-100 text-emerald-800' },

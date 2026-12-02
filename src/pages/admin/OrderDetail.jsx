@@ -5,7 +5,7 @@ import { useSettings } from '../../lib/settings'
 import { STATUSES, errText, fmt, fmtDate, lyd, num, orderCode, round2, statusInfo, usd, waNumber } from '../../lib/format'
 import { ErrorBox, Loading, Spinner, StatusBadge, useToast } from '../../components/ui'
 
-const FLOW = ['new', 'reviewing', 'awaiting_approval', 'confirmed', 'purchased', 'in_transit', 'arrived', 'delivered']
+const FLOW = ['new', 'reviewing', 'awaiting_approval', 'confirmed', 'purchased', 'shipped', 'in_transit', 'arrived', 'delivered']
 const INFO = [['customer_name', 'الاسم'], ['phone', 'الهاتف'], ['city', 'المدينة'], ['area', 'المنطقة'], ['address', 'العنوان'], ['shein_url', 'رابط SHEIN'], ['notes', 'ملاحظات العميل']]
 
 export default function OrderDetail() {

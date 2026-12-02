@@ -22,26 +22,24 @@
 2. افتح `supabase/make_admin.sql`، بدّل `YOUR_EMAIL_HERE` ببريدك، والصقه في SQL Editor وشغّله.
 3. Authentication ← Providers ← Email: عطّل **Allow new users to sign up** (لا حاجة لتسجيل زبائن).
 
-### 3) إشعارات Telegram
-1. من BotFather أنشئ بوتًا جديدًا (أو `/revoke` للقديم) وأرسل للبوت رسالة `/start` من حسابك.
-2. خذ الـ Chat ID (مثلًا من `@userinfobot`).
-3. ثبّت Supabase CLI ثم:
-   ```bash
-   supabase login
-   supabase link --project-ref YOUR-PROJECT-REF
-   supabase secrets set TELEGRAM_BOT_TOKEN=... WEBHOOK_SECRET=اختر-نصًا-عشوائيًا-طويلًا
-   supabase functions deploy send-notifications
-   ```
-4. في SQL Editor اربط قاعدة البيانات بالدالة (بدّل القيم):
+### 3) إشعارات Telegram (طريقة SQL السهلة، بدون أوامر)
+1. شغّل `supabase/migrations/20260105000000_telegram_sql.sql` في SQL Editor (إن لم تشغّله).
+2. من `@BotFather` أنشئ بوتًا جديدًا (وألغِ أي توكن كُشف سابقًا بـ `/revoke`)، وافتح البوت واضغط **Start**.
+3. خزّن التوكن مشفّرًا في Supabase Vault. بدّل `التوكن` بتوكنك والصق في SQL Editor ثم Run:
    ```sql
-   insert into private_config(key,value) values
-    ('function_url','https://YOUR-PROJECT-REF.supabase.co/functions/v1/send-notifications'),
-    ('webhook_secret','نفس قيمة WEBHOOK_SECRET')
-   on conflict (key) do update set value=excluded.value;
+   select vault.create_secret('التوكن', 'telegram_bot_token');
    ```
-5. من لوحة التحكم ← الإعدادات ← ضع Chat ID ← **حفظ وإرسال رسالة اختبار**.
+   إن ظهر خطأ في Vault، استخدم هذا بدلًا منه:
+   ```sql
+   insert into private_config(key,value) values ('telegram_bot_token','التوكن')
+   on conflict (key) do update set value = excluded.value;
+   ```
+   التوكن لا يُكتب في الواجهة ولا في GitHub، ولا يظهر لأي زائر أو حتى لحساب المدير في المتصفح.
+4. من لوحة التحكم ← الإعدادات: ضع **Chat ID** و**رابط الموقع**، وفعّل أنواع الإشعارات، ثم **حفظ وإرسال رسالة اختبار**.
 
-آلية الإشعارات: كل طلب جديد (وتأكيد/إلغاء إن فعّلتهما) يدخل جدول `notifications`، فتُرسله الدالة. الفشل يُعاد 5 مرات بفاصل متزايد (وpg_cron يعيد المحاولة كل 5 دقائق)، ولا يتكرر الإرسال لنفس الحدث.
+الإرسال يتم من قاعدة البيانات مباشرة (pg_net). يُعاد الفاشل 5 مرات بفاصل متزايد، ويُمنع تكرار الرسالة لنفس الحدث. حالة كل إشعار تظهر في الإعدادات.
+
+> **طريقة متقدمة (اختيارية):** مجلد `supabase/functions/send-notifications` يتيح الإرسال عبر Edge Function بدل SQL (نشر بـ Supabase CLI وأسرار `TELEGRAM_BOT_TOKEN` و`WEBHOOK_SECRET` وإدخال `function_url` و`webhook_secret` في `private_config`). عند ضبطها تُستخدم تلقائيًا، وغير ذلك يُستخدم الإرسال بالـ SQL.
 
 ### 4) النشر على GitHub Pages
 1. ارفع المشروع إلى مستودع GitHub (الفرع `main`).

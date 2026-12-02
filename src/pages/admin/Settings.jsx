@@ -31,7 +31,7 @@ export default function Settings() {
     if (error) { setNerr(errText(error)); return }
     setNerr(''); setNotifs(data)
   }, [])
-  useEffect(() => { loadN() }, [loadN])
+  useEffect(() => { supabase.rpc('admin_notifications_sync').then(() => loadN(), () => loadN()) }, [loadN])
 
   if (!f) return null
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
@@ -63,15 +63,18 @@ export default function Settings() {
   async function testTg() {
     if (!(await save(true))) return
     setBusy('test')
-    const { data, error } = await supabase.functions.invoke('send-notifications', { body: { mode: 'test' } })
+    const { data, error } = await supabase.rpc('admin_send_test_notification')
     setBusy('')
-    if (error || !data?.ok) { toast('فشل الاختبار: ' + (data?.error || 'الدالة غير منشورة أو غير مهيأة. راجع README.'), 'err'); return }
-    toast('أُرسلت رسالة اختبار. تحقق من Telegram.')
+    if (error) { toast(errText(error), 'err'); return }
+    if (!data?.ok) { toast(data?.error === 'NO_TOKEN' ? 'لم تضع توكن البوت بعد. راجع خطوة SQL في الشرح.' : 'اكتب Chat ID واحفظ أولًا.', 'err'); return }
+    toast('أُرسلت رسالة اختبار. تحقق من Telegram.', 'info')
+    setTimeout(syncN, 4000); setTimeout(syncN, 10000)
   }
+  async function syncN() { await supabase.rpc('admin_notifications_sync'); loadN() }
   async function retry(id) {
     const { error } = await supabase.rpc('admin_retry_notification', { p_id: id })
     if (error) { toast(errText(error), 'err'); return }
-    toast('أُعيدت المحاولة', 'info'); setTimeout(loadN, 2500)
+    toast('أُعيدت المحاولة', 'info'); setTimeout(syncN, 4000)
   }
 
   return (
@@ -117,7 +120,7 @@ export default function Settings() {
       <section className="card space-y-4" aria-labelledby="t">
         <h2 id="t" className="font-extrabold">إشعارات Telegram</h2>
         <ol className="list-decimal space-y-1 ps-5 text-sm text-ink/70">
-          <li>أنشئ بوتًا من <b dir="ltr">@BotFather</b> وضع توكنه في Supabase Secrets (ليس هنا).</li>
+          <li>أنشئ بوتًا من <b dir="ltr">@BotFather</b>، وضع توكنه في Supabase عبر SQL (راجع الشرح). لا تكتبه هنا.</li>
           <li>افتح بوتك واضغط Start، ثم أرسل رسالة إلى <b dir="ltr">@userinfobot</b> لتعرف رقمك (Chat ID).</li>
           <li>الصق الرقم أدناه واحفظ، ثم اضغط «إرسال رسالة اختبار».</li>
         </ol>

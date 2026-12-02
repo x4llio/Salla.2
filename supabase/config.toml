@@ -1,0 +1,3 @@
+# إعدادات Supabase CLI. الدالة تتحقق بنفسها (مفتاح الربط أو توكن المدير)، لذلك نعطّل فحص JWT التلقائي.
+[functions.send-notifications]
+verify_jwt = false

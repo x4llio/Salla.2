@@ -22,6 +22,8 @@ export default function OrderDetail() {
   const [edit, setEdit] = useState(false)
   const [info, setInfo] = useState({})
   const [notes, setNotes] = useState('')
+  const [shotUrl, setShotUrl] = useState('')
+  const [shotErr, setShotErr] = useState(false)
   const [newStatus, setNewStatus] = useState('')
   const [stNote, setStNote] = useState('')
   const dirty = useRef(false)
@@ -45,6 +47,14 @@ export default function OrderDetail() {
   }, [id])
 
   useEffect(() => { load(true) }, [load])
+  const shotPath = o?.screenshot_path
+  useEffect(() => {
+    let off = false
+    setShotUrl(''); setShotErr(false)
+    if (!shotPath) return
+    supabase.storage.from('cart-shots').createSignedUrl(shotPath, 3600).then(({ data, error }) => { if (off) return; if (error || !data) setShotErr(true); else setShotUrl(data.signedUrl) })
+    return () => { off = true }
+  }, [shotPath])
   useEffect(() => { if (tick) load(false) }, [tick, load])
 
   if (err && !o) return <ErrorBox onRetry={() => load(true)}>{err}</ErrorBox>
@@ -118,6 +128,13 @@ export default function OrderDetail() {
                 </div>
               ))}
               <button className="btn btn-dark" disabled={busy === 'info'} onClick={saveInfo}>{busy === 'info' ? <Spinner /> : 'حفظ البيانات'}</button>
+            </div>
+          )}
+          {shotPath && (
+            <div>
+              <p className="mb-2 text-sm font-semibold text-ink/60">سكرين شوت السلة</p>
+              {shotUrl ? <a href={shotUrl} target="_blank" rel="noopener noreferrer"><img src={shotUrl} alt="سكرين شوت السلة" className="max-h-96 rounded-2xl border border-beige-200 object-contain" /></a>
+                : shotErr ? <p className="text-sm text-red-600">تعذّر تحميل الصورة.</p> : <Spinner />}
             </div>
           )}
           <div className="flex flex-wrap gap-2 pt-1">

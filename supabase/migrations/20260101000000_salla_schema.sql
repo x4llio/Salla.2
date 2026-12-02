@@ -219,15 +219,8 @@ begin
   if found then
     return public.order_receipt(o, true);
   end if;
-  -- نفس الهاتف والرابط خلال 10 دقائق
-  select * into o from public.orders
-   where phone = v_phone and shein_url = v_url and created_at > now() - interval '10 minutes'
-   order by created_at desc limit 1;
-  if found then
-    return public.order_receipt(o, true);
-  end if;
   -- حد الإغراق
-  if (select count(*) from public.orders where phone = v_phone and created_at > now() - interval '1 hour') >= 5 then
+  if (select count(*) from public.orders where phone = v_phone and created_at > now() - interval '1 hour') >= 50 then
     raise exception 'RATE_LIMIT';
   end if;
 
